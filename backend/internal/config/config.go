@@ -6,7 +6,6 @@ import (
 	"github.com/spf13/viper"
 )
 
-// Config stores all configuration of the application.
 type Config struct {
 	ServerPort         string   `mapstructure:"PORT"`
 	MongoURI           string   `mapstructure:"MONGO_URI"`
@@ -23,7 +22,6 @@ type Config struct {
 	AllowedOrigins     []string `mapstructure:"ALLOWED_ORIGINS"`
 }
 
-// LoadConfig reads configuration from file or environment variables.
 func LoadConfig(path string) (config Config, err error) {
 	viper.AddConfigPath(path)
 	viper.SetConfigName(".env")
@@ -31,7 +29,14 @@ func LoadConfig(path string) (config Config, err error) {
 
 	viper.AutomaticEnv()
 
-	// Set default values
+	for _, key := range []string{
+		"PORT", "MONGO_URI", "DB_NAME", "JWT_SECRET_KEY", "JWT_EXPIRATION_HOURS",
+		"ENABLE_CACHE", "REDIS_ADDR", "REDIS_PASSWORD", "LOG_LEVEL", "LOG_FORMAT",
+		"COOKIE_DOMAINS", "SECURE_COOKIE", "ALLOWED_ORIGINS",
+	} {
+		_ = viper.BindEnv(key)
+	}
+
 	viper.SetDefault("PORT", "8080")
 	viper.SetDefault("ENABLE_CACHE", false)
 	viper.SetDefault("JWT_EXPIRATION_HOURS", 72)
@@ -51,12 +56,10 @@ func LoadConfig(path string) (config Config, err error) {
 		return
 	}
 
-	// Manually handle comma-separated strings for slices if viper didn't split them
 	if allowedOrigins := viper.GetString("ALLOWED_ORIGINS"); allowedOrigins != "" {
 		parts := strings.Split(allowedOrigins, ",")
 		var cleaned []string
 		for _, p := range parts {
-			// Trim spaces and quotes
 			trimmed := strings.TrimSpace(p)
 			trimmed = strings.Trim(trimmed, "\"'")
 			if trimmed != "" {
@@ -70,7 +73,6 @@ func LoadConfig(path string) (config Config, err error) {
 		parts := strings.Split(cookieDomains, ",")
 		var cleaned []string
 		for _, p := range parts {
-			// Trim spaces and quotes
 			trimmed := strings.TrimSpace(p)
 			trimmed = strings.Trim(trimmed, "\"'")
 			if trimmed != "" {
