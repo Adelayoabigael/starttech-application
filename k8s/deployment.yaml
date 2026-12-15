@@ -39,8 +39,10 @@ spec:
               value: "true"
             - name: SECURE_COOKIE
               value: "true"
+            - name: COOKIE_DOMAINS
+              value: "dfe3brt5khida.cloudfront.net"
             - name: ALLOWED_ORIGINS
-              value: "*"
+              value: "https://dfe3brt5khida.cloudfront.net"
             - name: REDIS_HOST
               valueFrom:
                 secretKeyRef:
